@@ -967,6 +967,9 @@ def _pid_alive(pid: int) -> bool:
             ["tasklist", "/FI", f"PID eq {pid}", "/FO", "CSV", "/NH"],
             capture_output=True,
             text=True,
+            # tasklist 는 OEM 코드페이지(cp949)로 출력 — utf-8 로 읽으면 stdout=None 이 돼 기동이 죽는다.
+            # 판정에 쓰는 건 PID·"python" 뿐(ASCII)이라 replace 로 충분.
+            errors="replace",
             check=False,
         )
         # D3: PID 생존뿐 아니라 이미지명이 python 계열인지 확인 — 재부팅 후 stale pid 를
